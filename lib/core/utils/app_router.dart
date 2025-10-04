@@ -37,11 +37,10 @@ abstract class AppRouter {
       GoRoute(
         path: chatview,
         builder: (context, state) {
-           print("GoRoute builder called, extra: ${state.extra}");
           final String roomid = state.extra as String;
           return BlocProvider<ChatCubit>(
             create: (context) => ChatCubit(roomid),
-            child: ChatView(),
+            child: ChatView(roomName: roomid,),
           );
         },
       ),
