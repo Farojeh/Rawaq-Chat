@@ -33,7 +33,12 @@ class CustomTop extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.start,
                 children: [
-                  Icon(Icons.online_prediction, size: 28, color: Colors.white),
+                  SizedBox(width: 5,),
+                  Image.asset("assets/images/online.png", 
+                  height: 12,
+                  width: 12,
+                  fit: BoxFit.contain,
+                  ),
                   SizedBox(width: 10),
                   Text(
                     "online",
