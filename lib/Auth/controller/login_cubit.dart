@@ -38,6 +38,10 @@ class LoginCubit extends Cubit<LoginState> {
           emit(LoginFailure(errorMessage: failure.errorMessage));
         } else {
           userInfo!.setString(Static.token, response.data["token"]);
+          userInfo!.setString(
+            Static.userid,
+            response.data["user"]["id"].toString(),
+          );
           emit(LoginSuccess());
         }
       } catch (error) {

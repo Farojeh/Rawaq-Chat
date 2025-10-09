@@ -12,8 +12,9 @@ class Static {
   static Color lightcolor = const Color(0xff353535);
   static Color lightcolor2 = const Color(0xff7C7979);
   static Color? shimmer = Colors.grey[300];
-  static String ipconfig = "192.168.1.18";
+  static String ipconfig = "192.168.1.14";
   static String token = "Token";
+  static String userid = "UserId";
 
   static double gethieght(BuildContext context, double size) {
     return (MediaQuery.of(context).size.height / 932) * size;
@@ -81,5 +82,9 @@ class Static {
 
     // (اختياري) لو ما فعلت autoConnect
     // socket.connect();
+  }
+
+  static bool isuser(String id) {
+    return userInfo!.getString(Static.userid) == id;
   }
 }

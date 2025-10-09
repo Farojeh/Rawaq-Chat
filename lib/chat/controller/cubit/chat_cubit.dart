@@ -1,5 +1,6 @@
 import 'package:bloc/bloc.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_application_1/chat/model/message.dart';
 import 'package:flutter_application_1/core/error/failures.dart';
 import 'package:flutter_application_1/core/utils/api_service.dart';
@@ -11,23 +12,36 @@ part 'chat_state.dart';
 
 class ChatCubit extends Cubit<ChatState> {
   ChatCubit(String roomid) : super(ChatInitial()) {
-    print("hellloooooo from here ");
-    init(roomid: roomid);
+    init(roomidd: roomid);
   }
+
+  String message = "";
+  String roomid = "";
+  String sendmessage = "";
+
+  final TextEditingController controller = TextEditingController();
 
   final apiService = getIt<ApiService>();
 
-  Future<void> init({required String roomid}) async {
-    print("ssssssssssssssss");
+  final ScrollController scrollController = ScrollController();
+
+  void scrollToBottom() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (scrollController.hasClients) {
+        scrollController.jumpTo(scrollController.position.maxScrollExtent);
+      }
+    });
+  }
+
+  Future<void> init({required String roomidd}) async {
+    roomid = roomidd;
     emit(ChatLoading());
-    print("lllllllllllllllll");
     Response response;
     try {
       response = await apiService.get(
         endPoint: "/rooms/$roomid/messages",
         token: true,
       );
-       print("lllllllllllllljjj");
       if (response.statusCode != 200 && response.statusCode != 201) {
         print(response.data);
         var failure = ServerFaliure.fromResponse(
@@ -36,8 +50,6 @@ class ChatCubit extends Cubit<ChatState> {
         );
         emit(ChatFailure(errorMessage: failure.errorMessage));
       } else {
-         print("lllllllllllllllllkkkkk");
-         print(response.data);
         final List<dynamic> data = response.data;
         final List<Message> messages = data
             .map((e) => Message.fromJson(e))
@@ -85,12 +97,43 @@ class ChatCubit extends Cubit<ChatState> {
     }
   }
 
+  void setmessage(String ss) {
+    message = ss;
+  }
+
+  void deleteMessage(String id) {
+    sockett.emitWithAck(
+      "message:delete",
+      {"messageId": int.parse(id)},
+      ack: (response) {
+        controller.clear();
+        message = "";
+      },
+    );
+  }
+
+  void sendMessage() {
+    if (message.isNotEmpty) {
+      sockett.emitWithAck(
+        "message:send",
+        {"roomId": int.parse(roomid), "content": message},
+        ack: (response) {
+          sendmessage = response["message"]["id"].toString();
+          controller.clear();
+          message = "";
+        },
+      );
+    }
+  }
+
   @override
   Future<void> close() {
     sockett.off("message:new");
     sockett.off("message:deleted");
     sockett.off("room:join:success");
     sockett.off("room:join:error");
+    controller.dispose();
+    scrollController.dispose();
     return super.close();
   }
 }
